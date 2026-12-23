@@ -37,6 +37,12 @@ export function thumbnailPlugin() {
     tree.children = photo ? [{ type: "paragraph", children: [photo] }] : [];
   };
 }
+function hideFailedThumbnail(image: HTMLImageElement | null) {
+  if (image?.complete && !image.naturalWidth && image.parentElement) {
+    image.parentElement.hidden = true;
+  }
+}
+
 export function ArchiveThumbnail({ body }: { body: string }) {
   return (
     <div className="card-thumbnail">
@@ -52,10 +58,9 @@ export function ArchiveThumbnail({ body }: { body: string }) {
                 src={src}
                 alt=""
                 loading="lazy"
-                onError={(event) => {
-                  const parent = event.currentTarget.parentElement;
-                  if (parent) parent.hidden = true;
-                }}
+                // A static image can fail before React attaches the error handler.
+                ref={hideFailedThumbnail}
+                onError={(event) => hideFailedThumbnail(event.currentTarget)}
               />
             ) : null,
         }}

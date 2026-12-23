@@ -284,7 +284,8 @@ export function ArchiveEditor() {
             <article className="archive-row" key={entry.id}>
               <h3>{entry.title}</h3>
               <p className="hint">
-                {entry.date} · {typeLabels[entry.type]}
+                <time dateTime={entry.date}>{entry.date}</time> ·{" "}
+                {typeLabels[entry.type]}
               </p>
               <div className="button-row">
                 <button
@@ -410,7 +411,8 @@ export function ArchiveEditor() {
           <section className="separated" aria-label="미리보기">
             <h2>미리보기</h2>
             <p className="entry-meta">
-              {form.date} · {typeLabels[form.type]}
+              {form.date && <time dateTime={form.date}>{form.date}</time>} ·{" "}
+              {typeLabels[form.type]}
             </p>
             <h3>{form.title || "제목"}</h3>
             <p className="lead">{form.summary}</p>

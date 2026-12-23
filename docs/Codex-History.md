@@ -1693,6 +1693,187 @@ PGlite에서는 두 실제 마이그레이션과 RLS를 실행했다. 서버 액
 
 ---
 
+## CH-20261223-001 — Playwright 스킬 설치
+
+- 시작: 2026-12-23 15:36 KST
+- 종료: 2026-12-23 15:37 KST
+- 상태: 완료
+
+### 사용자 명령
+
+> $skill-installer playwright
+
+### 추가 지시
+
+- 없음
+
+### 명세 근거
+
+- docs/Requirements-Specification.md, docs/Functional-Specification.md의 정적 앱 범위 외 개발 도구 설치.
+
+### 수행 내용
+
+- skill-installer로 openai/skills의 curated playwright 설치. 앱 코드와 명세 변경 없음.
+
+### 결과물
+
+| 파일 또는 대상 | 변경 내용 |
+| --- | --- |
+| ~/.codex/skills/playwright | 사용자 스킬 설치 |
+
+### 검증
+
+| 명령 또는 확인 방법 | 결과 |
+| --- | --- |
+| SKILL.md 이름 확인 및 bash -n scripts/playwright_cli.sh | 통과 |
+
+### 남은 작업 및 주의사항
+
+- 다음 대화 턴부터 사용 가능. 브라우저 실행은 미검증.
+
+---
+
+## CH-20261223-002 — 디자인 가이드 기반 전체 화면 리뉴얼
+
+- 시작: 2026-12-23 16:07 KST
+- 종료: 2026-12-23 16:16 KST
+- 상태: 완료
+
+### 사용자 명령
+
+> 수정된 `docs/Design-Guide.md`를 처음부터 끝까지 읽고 해당 디자인 가이드에 따라 기존 웹사이트의 디자인을 전면적으로 리뉴얼해줘.
+>
+> $frontend-design, $ui-ux-pro-max, $web-design-guidelines, $playwright 스킬을 작업 단계에 맞게 활용해.
+>
+> 디자인 가이드에 명시된 레퍼런스 사이트의 실제 화면과 현재 웹사이트의 렌더링 화면을 분석한 후 작업을 진행해.
+>
+> 현재 구현된 모든 기능, 데이터 구조, 비즈니스 로직, 콘텐츠, 라우팅 및 배포 방식을 반드시 유지해야 해. 이번 작업은 새로운 기능 개발이나 재개발이 아닌 기존 웹사이트의 디자인 리뉴얼이야.
+>
+> 구현 이후 실제 렌더링 화면을 확인하고 디자인 품질을 검토하여 필요한 수정까지 진행해. 마지막으로 기존 기능의 정상 동작 여부와 빌드 성공 여부를 검증하고 작업 내용을 Codex-History.md에 기록해줘.
+
+### 추가 지시
+
+- 없음
+
+### 명세 근거
+
+- docs/Requirements-Specification.md R-01~10, AT-01~08, docs/Functional-Specification.md 화면·정적 운영·관리·기술 아카이브, docs/Design-Guide.md
+
+### 수행 내용
+
+- 디자인 가이드 1~16절 및 두 명세를 검토했다. 최신 콘텐츠로 기존 사이트를 빌드하고 Playwright로 변경 전후를 비교했다.
+- Florian Boelter 실제 첫 화면·스크롤 화면에서 픽셀 제목, 산세리프 본문, 구분선과 전환을 분석했다. Lapa Ninja는 Chromium과 curl에서 403으로 차단되어 웹 도구로 공개된 서체·모션 설명만 확인했다.
+- frontend-design 및 ui-ux-pro-max를 활용해 지정 팔레트, Pretendard, 시스템 고정폭 글꼴, 직접 그린 픽셀 워드마크와 기록 위주의 행 배치를 적용했다. 최신 사용자 요청을 근거로 기존 고정 폭·카드 열 수 등 시각 명세만 갱신했다.
+- web-design-guidelines 검토와 렌더링 확인 후 app/globals.css:159 한글 보조 정보 글꼴 깨짐, app/(public)/page.tsx:42 홈 기록 제목 단계 및 모바일 줄바꿈을 수정했다. 날짜 표기·검색 상태 관리 등 기존 동작은 유지했다.
+
+### 결과물
+
+| 파일 또는 대상 | 변경 내용 |
+| --- | --- |
+| app/globals.css, app/layout.tsx | 공통 토큰과 헤더·푸터, 전체 화면 및 반응형·포커스·동작 줄이기 스타일 |
+| app/(public)/page.tsx, app/(public)/about/page.tsx | 홈과 소개 배치 및 제목 계층 |
+| components/cloud-graphic.tsx, components/archive-card.tsx | 픽셀 SVG 및 썸네일이 선택적인 기록 행 |
+| docs/Requirements-Specification.md, docs/Functional-Specification.md | 리뉴얼 화면 기준 |
+| output/playwright/ | 로컬 비교 캡처. 최종 캡처는 check 접두사 |
+
+### 검증
+
+| 명령 또는 확인 방법 | 결과 |
+| --- | --- |
+| npm run lint | 미추적 .agents/ 스킬의 CommonJS 스크립트에서 오류 15건, 경고 1건 |
+| npm run lint -- --ignore-pattern '.agents/**', npm run typecheck, npm test | 통과, 단위 테스트 9개 |
+| npm run build, npm run test:e2e | 정적 출력 성공, 기존 6개 통과. 공개 탐색, 검색, 목차, 코드 복사·실패, 작성·수정·삭제·복원·저장 실패·재업로드·서식 검증 |
+| Playwright Chromium | 360/375/390/768/844(가로)/1024/1440/1920px 각 8개 화면 가로 넘침 없음. 동작 줄이기, 키보드, 필터, 뒤로가기, 푸터 관리 진입, 긴 표·코드 내부 스크롤 통과 |
+| 별도 임시 복사본에서 .env 없이 NEXT_PUBLIC_BASE_PATH=/website npm run build | 통과. out/.nojekyll, 정적 자산 및 세션 링크 접두사 확인 |
+| git diff --check 및 변경 범위 확인 | 작업 파일 통과. content, lib, 라우팅 설정, 테스트, 빌드·배포 스크립트 변경 없음 |
+
+### 남은 작업 및 주의사항
+
+- 로컬 스킬 자체의 lint 오류는 작업 범위 밖이라 유지했다. Lapa Ninja의 동영상은 직접 확인하지 못했다. 실제 운영 배포·커밋·푸시 미실행.
+
+---
+
+## CH-20261223-003 — 에이전트 스킬 커밋 필요 여부 확인
+
+- 시작: 2026-12-23 16:09 KST
+- 종료: 2026-12-23 16:09 KST
+- 상태: 완료
+
+### 사용자 명령
+
+> 지금 agent 관련 skill 같은거 설치했더니 git에 올릴 게 많아졌는데 이거 올려야 해?
+
+### 추가 지시
+
+- 없음
+
+### 명세 근거
+
+- docs/Requirements-Specification.md 기술 및 운영, docs/Functional-Specification.md 정적 운영
+
+### 수행 내용
+
+- 스킬과 화면 캡처의 추적 여부 및 빌드 의존성을 확인하고 개인용 파일은 커밋에서 제외하도록 권장했다.
+
+### 결과물
+
+| 파일 또는 대상 | 변경 내용 |
+| --- | --- |
+| 코드 변경 없음 | Git 설정 및 명세 유지 |
+
+### 검증
+
+| 명령 또는 확인 방법 | 결과 |
+| --- | --- |
+| git status, git ls-files, git grep, package.json 확인 | 스킬 172개 파일과 캡처 16개 미추적, 빌드 스크립트 참조 없음 |
+| 빌드 및 테스트 | 코드 변경이 없어 미실행 |
+
+### 남은 작업 및 주의사항
+
+- 없음
+
+---
+
+## CH-20261223-004 — 배포 전 미리보기 명령 안내
+
+- 시작: 2026-12-23 16:19 KST
+- 종료: 2026-12-23 16:19 KST
+- 상태: 완료
+
+### 사용자 명령
+
+> 올리기 전에 확인해보려고 하는데 명령어 뭐 쓰면 돼?
+
+### 추가 지시
+
+- 없음
+
+### 명세 근거
+
+- docs/Requirements-Specification.md R-04, docs/Functional-Specification.md 정적 운영
+
+### 수행 내용
+
+- 정적 빌드 미리보기 명령과 기본 접속 주소 확인.
+
+### 결과물
+
+| 파일 또는 대상 | 변경 내용 |
+| --- | --- |
+| 코드 변경 없음 | npm run build && npm start 안내 |
+
+### 검증
+
+| 명령 또는 확인 방법 | 결과 |
+| --- | --- |
+| npm pkg get, node --check scripts/serve-static.mjs, out/index.html 확인 | 통과. 기본 포트 3200, 기존 빌드 존재 |
+
+### 남은 작업 및 주의사항
+
+- 없음. 서버 실행 및 배포는 하지 않음.
+
+---
+
 ## CH-20261223-005 — Next.js 보안 업데이트
 
 - 시작: 2026-12-23 16:22 KST
@@ -1736,3 +1917,568 @@ PGlite에서는 두 실제 마이그레이션과 RLS를 실행했다. 서버 액
 ### 남은 작업 및 주의사항
 
 - 기존 개발 의존성 cross-spawn, minimatch, vite 관련 경고는 별도 검토 필요. 원본 병합 시 양쪽 작업 이력 보존. 푸시·배포 없음.
+
+---
+
+## CH-20261223-006 — 업데이트 적용 범위 설명
+
+- 시작: 2026-12-23 16:26 KST
+- 종료: 2026-12-23 16:26 KST
+- 상태: 완료
+
+### 사용자 명령
+
+> 뭐라는거야
+
+### 추가 지시
+
+- 없음
+
+### 명세 근거
+
+- docs/Requirements-Specification.md 기술 및 운영, docs/Functional-Specification.md 정적 운영
+
+### 수행 내용
+
+- CH-20261223-005의 적용 범위 확인 및 한국어 설명. 명세 변경 없음.
+
+### 결과물
+
+| 파일 또는 대상 | 변경 내용 |
+| --- | --- |
+| 코드 변경 없음 | 적용 상태 안내 |
+
+### 검증
+
+| 명령 또는 확인 방법 | 결과 |
+| --- | --- |
+| 양쪽 package.json 및 git log 확인 | 원본 16.4.4, 별도 브랜치 16.5.3 |
+
+### 남은 작업 및 주의사항
+
+- main 병합 및 배포 미실시
+
+---
+
+## CH-20261223-007 — main에 보안 업데이트 반영
+
+- 시작: 2026-12-23 16:27 KST
+- 종료: 2026-12-23 16:28 KST
+- 상태: 완료
+
+### 사용자 명령
+
+> 그럼 반영해
+
+### 추가 지시
+
+- 없음
+
+### 명세 근거
+
+- docs/Requirements-Specification.md 기술 및 운영, R-10 및 AT-08, docs/Functional-Specification.md 정적 운영
+
+### 수행 내용
+
+- 원본 작업 이력과 별도 작업 폴더의 005·006 기록을 보존.
+- main에 cb30b47을 fast-forward 병합하고 의존성 재설치. 명세 변경 없음.
+
+### 결과물
+
+| 파일 또는 대상 | 변경 내용 |
+| --- | --- |
+| package.json, package-lock.json, next.config.ts | Next.js와 ESLint 설정 16.5.3, 보안 알림 적용 |
+
+### 검증
+
+| 명령 또는 확인 방법 | 결과 |
+| --- | --- |
+| npm ci --include=dev --prefer-offline --no-audit, npm exec -- next --version | 설치 성공, 16.5.3 |
+| npm run lint | 로컬 .agents 스크립트 오류 15건, 경고 1건으로 실패 |
+| npm run lint -- --ignore-pattern '.agents/**', npm run typecheck | 통과 |
+| npm test, npm run build, npm run test:e2e | 단위 9건, 정적 빌드, 브라우저 6건 통과 |
+| 작업 이력 원문 비교 및 나머지 변경분 해시 비교 | 기존 수정 보존 |
+
+### 남은 작업 및 주의사항
+
+- 로컬 도구 린트 오류는 별도 검토 필요. 푸시·배포 없음.
+
+---
+
+## CH-20261223-008 — 리뉴얼 후 UI/UX 균형과 정보 밀도 개선
+
+- 시작: 2026-12-23 16:33 KST
+- 종료: 2026-12-23 16:39 KST
+- 상태: 완료
+
+### 사용자 명령
+
+> 기존 Design-Guide.md와 현재 리뉴얼된 웹사이트를 기반으로 디자인의 자연스러움과 시각적 완성도를 추가로 개선한다.
+> 기존 레퍼런스는 유지하되 https://www.lapa.ninja/post/florian-boelter/ (픽셀 그래픽 및 레트로 타이포그래피), https://github.com/readme (개발자 커뮤니티 브랜딩 및 에디토리얼), https://vercel.com/blog (아카이브 및 게시글), https://astro.build/blog/ (기술 브랜드와 콘텐츠), https://gdgoc.yonsei.ac.kr/ (대학생 커뮤니티 정보 구조), https://www.cncf.io/ (클라우드 커뮤니티 정체성)를 ASBG에 맞게 재해석한다.
+> Minimal Editorial + Retro Technical을 유지하고 현대적인 기술 커뮤니티로 구성한다. Hero 한글 제목과 픽셀 그래픽의 비중·소개·CTA·상하 간격, 공통 그리드·정렬·섹션 여백을 개선한다. 제목·날짜·유형·설명·썸네일을 하나로 연결하고 이미지나 글이 적어도 자연스럽게 구성한다. 모든 페이지에서 픽셀 브랜드, Pretendard와 Monospace 역할, 구분선과 대비를 통일하고 팔레트를 유지한다.
+> frontend-design, ui-ux-pro-max, web-design-guidelines, playwright 스킬을 활용한다. 데스크톱과 모바일의 전체 화면 균형과 콘텐츠 연결성을 반복 검토하고 수정한다.
+> 기존에 구현된 모든 기능, 데이터, 콘텐츠, 라우팅, 비즈니스 로직 및 배포 방식은 반드시 유지한다. 새로운 기능을 추가하거나 기존 기능을 제거하지 않는다.
+
+### 추가 지시
+
+- 없음
+
+### 명세 근거
+
+- docs/Requirements-Specification.md R-01~R-10, AT-01~08, docs/Functional-Specification.md 화면·기술 아카이브 디자인, docs/Design-Guide.md
+
+### 수행 내용
+
+- GitHub ReadME의 이미지 옆 제목과 요약, Vercel Blog의 날짜·유형과 제목 묶음, Astro Blog의 콘텐츠 구획, GDGoC Yonsei의 학회 소개와 탐색 순서, CNCF의 브랜드와 주요 행동을 실제 첫 화면과 스크롤 화면에서 검토했다. Lapa Ninja는 Chromium에서 차단되어 공개 설명과 기존 Florian Boelter 원본 화면을 참고했다.
+- frontend-design과 ui-ux-pro-max의 가독성 기준을 적용했다. 아카이브 전용 추천은 검색 결과에 없어 가이드와 실제 기록에 맞춰 구성했다. 공통 프레임 최대 1344px, 한글 제목 최대 58px, 픽셀 그래픽 최대 368px로 조정했다. 기록은 썸네일 바로 옆에 유형·날짜·제목·요약을 모아 2열과 1열로 전환한다.
+- web-design-guidelines 검토와 Playwright 화면 비교 후 app/globals.css:397 활동 섹션 간격과 app/globals.css:903 모바일 목차 이중 구분선을 개선했다. components/archive-thumbnail.tsx:40 초기 로딩 실패가 React 이벤트 연결보다 빠를 때 발생하는 빈 공간을 기존 명세대로 숨겼다.
+
+### 결과물
+
+| 파일 또는 대상 | 변경 내용 |
+| --- | --- |
+| app/globals.css | 공통 정렬, 타이포그래피, 홈·소개·기록·상세 및 반응형 리듬 |
+| components/archive-card.tsx, components/archive-thumbnail.tsx | 이미지와 게시글 배치, 이미지 로딩 실패 시 공간 처리 |
+| docs/Functional-Specification.md | 사용자 요청에 따른 프레임과 목록 배치 기준 갱신 |
+| output/playwright/ | 로컬 검토 이미지 review 및 polished 접두사 |
+
+### 검증
+
+| 명령 또는 확인 방법 | 결과 |
+| --- | --- |
+| npm run build, npm run typecheck, npm test | 정적 빌드·타입 검사 통과, 단위 9건 통과 |
+| npm run lint | 기존 .agents/ 로컬 도구 오류 15건·경고 1건으로 실패 |
+| npm run lint -- --ignore-pattern '.agents/**', Prettier 변경 코드 검사 | 통과 |
+| Playwright Chromium | 360/375/390/768/844(가로)/1024/1440/1920px에서 8개 화면 가로 넘침 없음. 키보드, 동작 줄이기, 검색·필터, 뒤로가기, 푸터 도구, 긴 표·코드 확인 |
+| 360px 이미지 요청 차단 | 최초 즉시 실패에서 공간이 남는 현상 재현. 수정 후 정상 이미지 표시, 즉시·900ms 지연 실패 모두 너비 0 확인 |
+| npm run test:e2e | 초기 3200 포트 사용 중. 기존 서버의 여섯 경로와 out/ 일치 확인 후 서버 시작만 생략한 임시 설정으로 기존 6개 테스트 모두 통과 |
+| git diff --check 및 범위 확인 | 작업 파일 통과. 콘텐츠·데이터·비즈니스 로직·라우팅·배포 설정 변경 없음 |
+
+### 남은 작업 및 주의사항
+
+- 기존 로컬 도구 lint 오류는 유지. 커밋·푸시·배포 미실행.
+
+---
+
+## CH-20261223-009 — 상단 헤더 ASBG 아이콘 적용
+
+- 시작: 2026-12-23 16:42 KST
+- 종료: 2026-12-23 16:43 KST
+- 상태: 완료
+
+### 사용자 명령
+
+> 근데 가장 상단헤드바에 ASBG Sogang
+> AWS Student Builder Group 옆에 아이콘을 docs안에 있는 png 파일의 아이콘을 우리 팔레트 색으로 변경해서 넣을 수 는 없어?
+
+### 추가 지시
+
+- 없음
+
+### 명세 근거
+
+- docs/Requirements-Specification.md R-10, docs/Functional-Specification.md 공통 헤더, docs/Design-Guide.md §4·8.5·10
+
+### 수행 내용
+
+- 상단 홈 링크의 픽셀 A를 제공된 PNG의 투명도 마스크로 교체하고 기존 Cardinal 토큰을 적용했다. 원본과 홈 본문 그래픽 및 링크 동작은 유지했다.
+
+### 결과물
+
+| 파일 또는 대상 | 변경 내용 |
+| --- | --- |
+| app/layout.tsx, app/globals.css | 공통 헤더 아이콘 데스크톱 36px, 모바일 32px |
+| docs/AWS Student Builder Group_RGB_Program Icon_Mint (1).png | 기존 원본 그대로 CSS에서 참조 |
+
+### 검증
+
+| 명령 또는 확인 방법 | 결과 |
+| --- | --- |
+| npm run build, npm run typecheck, ESLint app/layout.tsx | 통과, PNG 정적 출력 확인 |
+| Playwright Chromium 1440px·360px | 캡처상 형태와 색상 확인. 소개에서 홈 링크 이동, 가로 넘침 검사 통과 |
+
+### 남은 작업 및 주의사항
+
+- 원본 PNG가 미추적 상태이므로 배포용 커밋에 포함해야 한다. 커밋·푸시·배포 미실행.
+
+---
+
+## CH-20261223-010 — 홈 AWS·ASBG·기술 분야·Contact 구성
+
+- 시작: 2026-12-23 16:57 KST
+- 종료: 2026-12-23 17:00 KST
+- 상태: 완료
+
+### 사용자 명령
+
+> 기존 Design-Guide.md의 디자인 시스템과 현재 웹사이트의 디자인을 유지하면서 홈 페이지의 콘텐츠 구성을 수정한다.
+> Header 및 Navigation, Hero의 제목·소개·버튼·ASBG SOGANG 픽셀 그래픽·LEARN · BUILD · SHARE를 유지한다. 최근 세션 및 행사(ARCHIVE), 배움이 경험으로 이어지는 곳(HOW WE LEARN)은 홈에서만 제거한다.
+> AWS 클라우드란? 소개 문구와 클라우드 그래픽을 2열로 구성한다. 중앙 Cloud와 Compute, Network, Storage, Database를 얇은 연결선과 기하학적 형태로 연결하고, Cardinal Red와 Canvas를 활용한다. CSS/SVG 기반의 절제된 데이터 이동과 prefers-reduced-motion을 지원한다.
+> ASBG에서는 무엇을 하나요? 학회 소개, 테크토크, 핸즈온, 스터디 및 프로젝트를 제공한 문구로 구분한다. 우리가 탐구하는 기술에는 Cloud Infrastructure, Networking, DevOps & Cloud Native, Security, Data & AI, System & Operations 및 각 설명을 그리드나 구분선으로 구성한다.
+> Contact에 제공된 문의 문구와 학회 공개 이메일 mailto 링크를 넣고 문의 폼이나 백엔드는 추가하지 않는다.
+> 전체 순서는 Hero → AWS 클라우드 소개 → ASBG 활동 소개 → 학습 기술 분야 → Contact → Footer로 구성한다. 기존 팔레트와 정렬을 유지하고 불필요한 라벨·장식 번호·과도한 카드를 추가하지 않는다. 데스크톱, 태블릿, 모바일을 지원한다. 홈 콘텐츠 변경 외에는 기능, 데이터 구조, 라우팅 및 비즈니스 로직을 변경하지 않는다.
+> frontend-design, ui-ux-pro-max, web-design-guidelines, playwright 스킬을 활용하고 실제 렌더링 화면을 확인하며 완성도를 개선한다.
+
+### 추가 지시
+
+- 없음
+
+### 명세 근거
+
+- docs/Requirements-Specification.md R-01·08·10, AT-05·08, docs/Functional-Specification.md 화면 및 기술 아카이브 디자인, docs/Design-Guide.md §4~11
+
+### 수행 내용
+
+- 홈에서만 최근 기록과 이전 활동 섹션을 제거하고 사용자 지정 순서와 원문으로 AWS 소개, 활동 3개, 분야 6개, Contact 메일 링크를 구성했다. 승인된 홈 변경에 맞춰 두 명세의 최근 기록 표시 기준을 수정했다.
+- 별도 그래픽 참고 이미지가 확인되지 않아 설명에 맞춰 직접 SVG 도식을 제작했다. frontend-design, ui-ux-pro-max, web-design-guidelines 검토와 Playwright 화면 비교 후 components/cloud-resources.tsx:1 연결선 끝점, app/globals.css:437 소형 화면의 자원명 크기 및 모바일 스크롤 연동을 조정했다. 동작 줄이기에서는 정지 상태로 유지한다.
+
+### 결과물
+
+| 파일 또는 대상 | 변경 내용 |
+| --- | --- |
+| app/(public)/page.tsx, app/globals.css | 홈 본문, 반응형 그리드 및 모션 |
+| components/cloud-resources.tsx | Cloud와 4개 리소스 SVG |
+| docs/Requirements-Specification.md, docs/Functional-Specification.md | 홈 콘텐츠·배치 기준 |
+| output/playwright/cloud*home.png | 최종 로컬 화면 캡처 |
+
+### 검증
+
+| 명령 또는 확인 방법 | 결과 |
+| --- | --- |
+| npm run build, npm run typecheck, npm test | 정적 빌드와 타입 검사 통과, 단위 9개 통과 |
+| npm run lint | 기존 로컬 스킬 스크립트의 오류 15개·경고 1개로 실패. .agents/** 제외 시 통과 |
+| 전후 정적 HTML 비교 | 헤더·Hero·푸터 동일, 홈의 이전 두 섹션 제거 확인 |
+| Playwright Chromium | 360/375/390/768/844/1024/1440/1920px에서 가로 넘침 없음. 순서·분야 수·mailto 주소·Hero 링크 확인. 데스크톱·모바일 선 이동 및 동작 줄이기 정지 확인 |
+| npm run test:e2e (기존 로컬 3200 서버 재사용용 임시 설정) | 6개 경로가 빌드와 일치, 기존 E2E 6개 통과 |
+
+### 남은 작업 및 주의사항
+
+- 원본 헤더 PNG와 새 SVG 컴포넌트는 미추적 상태로 배포 시 포함 필요. 별도 작업의 CI 변경은 건드리지 않았다. 커밋·푸시·배포 미실행.
+
+---
+
+## CH-20261223-011 — ci.yml 용도와 필요성 확인
+
+- 시작: 2026-12-23 16:58 KST
+- 종료: 2026-12-23 16:58 KST
+- 상태: 완료
+
+### 사용자 명령
+
+> ci.yml은 왜 있는거야? 저거 필요해?
+
+### 추가 지시
+
+- 없음
+
+### 명세 근거
+
+- docs/Requirements-Specification.md R-04·AT-01, docs/Functional-Specification.md 정적 운영
+
+### 수행 내용
+
+- main 푸시 시 중복 검사와 PR 사전 검증의 차이를 확인했다. 배포는 pages.yml에서 독립적으로 수행한다.
+
+### 결과물
+
+| 대상 | 변경 내용 |
+| --- | --- |
+| .github/workflows/ci.yml, pages.yml | 코드 변경 없음 |
+
+### 검증
+
+| 확인 방법 | 결과 |
+| --- | --- |
+| 두 워크플로와 package.json 대조 | 실행 조건, 검사 명령, 빌드 경로 설정 확인. 설명 요청으로 실행 검증 생략 |
+
+### 남은 작업 및 주의사항
+
+- 삭제를 결정할 경우 GitHub 필수 검사 지정 여부 확인 필요.
+
+---
+
+## CH-20261223-012 — docs PNG 사용 여부 확인
+
+- 시작: 2026-12-23 17:08 KST
+- 종료: 2026-12-23 17:08 KST
+- 상태: 완료
+
+### 사용자 명령
+
+> docs에 있는 png는 어디 쓰는 곳 없지? 삭제해도 돼?
+
+### 추가 지시
+
+- 없음
+
+### 명세 근거
+
+- docs/Requirements-Specification.md R-10, docs/Functional-Specification.md 공통 헤더, CH-20261223-009
+
+### 수행 내용
+
+- 헤더의 Cardinal 아이콘이 PNG를 CSS 마스크로 참조하므로 보존이 필요함을 확인했다.
+
+### 결과물
+
+| 대상 | 변경 내용 |
+| --- | --- |
+| 코드 변경 없음 | 파일 삭제 없음 |
+
+### 검증
+
+| 확인 방법 | 결과 |
+| --- | --- |
+| 소스 검색, 정적 출력과 Git 상태 확인 | app/layout.tsx:27, app/globals.css:278 참조, out/_next/static/media에 포함, 원본 미추적 |
+
+### 남은 작업 및 주의사항
+
+- 현재 코드 배포 시 PNG를 함께 커밋해야 한다.
+
+---
+
+## CH-20261223-013 — 홈 Hero 전체 폭 및 Contact 정돈
+
+- 시작: 2026-12-23 17:09 KST
+- 종료: 2026-12-23 17:13 KST
+- 상태: 완료
+
+### 사용자 명령
+
+> 기존 Design-Guide.md와 현재 웹사이트의 디자인을 유지하면서 홈 페이지의 Hero 영역과 Contact 영역을 추가로 개선한다.
+> Hero 영역의 배경을 화면의 전체 가로 너비까지 확장한다. 데스크톱에서는 Header를 제외한 첫 화면을 충분히 채우는 Full-screen Hero 형태로 구성한다. 기존 좌측 소개 문구와 우측 ASBG SOGANG 픽셀 그래픽의 2열 구조를 유지한다. 가로 공간을 활용하고 제목, 설명 문구, 버튼 및 픽셀 그래픽의 크기와 간격을 균형 있게 조정한다. 모바일은 높이 고정 없이 단일 열로 전환한다.
+> Hero만 매우 옅은 레드 또는 웜 톤 배경으로 구성하고 기술적 패턴 중 하나를 선택한다. 느리고 낮은 불투명도의 데이터 신호 또는 노드 애니메이션을 적용한다. 가독성, 성능 및 prefers-reduced-motion을 고려하고 과도한 효과와 라이브러리를 지양한다. 기존 문구, 두 버튼, 픽셀 그래픽, LEARN · BUILD · SHARE와 모든 기존 링크 및 기능을 유지한다.
+> Contact 이메일을 16~18px 내외로 조정하고 과도한 강조를 제거한다. 필요시 작은 메일 아이콘과 함께 배치하고 큰 버튼이나 패널 없이 자연스러운 마무리 안내로 구성한다. mailto를 유지한다.
+> Hero와 Contact 영역만 수정한다. 홈 페이지의 나머지 콘텐츠와 레이아웃은 유지한다. 기존 기능, 데이터 구조, 라우팅 및 비즈니스 로직을 변경하지 않는다. 기존 Design-Guide.md의 디자인 방향과 컬러 팔레트를 준수한다. 설치된 디자인 및 Playwright 스킬을 활용하여 실제 렌더링 화면을 검토하고 필요한 수정까지 수행한다.
+
+### 추가 지시
+
+- 없음
+
+### 명세 근거
+
+- docs/Requirements-Specification.md R-10, AT-05·08, docs/Functional-Specification.md 홈, docs/Design-Guide.md §4~11. 이번 지시를 Hero 높이와 전용 배경의 기준으로 적용한다.
+
+### 수행 내용
+
+- 별도 첨부 이미지가 확인되지 않아 기존 홈 렌더링과 지시문을 기준으로 했다. frontend-design, ui-ux-pro-max, web-design-guidelines와 Playwright를 활용했다.
+- Hero 배경은 기존 Cardinal 5%와 Surface를 혼합했다. 화면 양 모서리에 SVG 회로와 5초 이내에 끝나는 노드 애니메이션을 적용했다. 1366×640 첫 렌더링에서 버튼에 가까웠던 회로를 app/globals.css:366에서 화면 비율에 맞게 줄였다.
+- Contact는 안내 문구 아래 작은 봉투 아이콘과 17px 링크를 배치했다. 기존 메일 주소, Hero 문구와 링크는 유지했다.
+
+### 결과물
+
+| 대상 | 변경 내용 |
+| --- | --- |
+| app/(public)/page.tsx, app/globals.css | Hero와 Contact 표시 |
+| docs/Functional-Specification.md | 요청된 두 영역의 시각 기준 |
+| output/playwright/hero-final*.png | 로컬 화면 검토 결과 |
+
+### 검증
+
+| 확인 방법 | 결과 |
+| --- | --- |
+| npm run build, npm run typecheck, npm test | 정적 빌드·타입 검사 통과, 단위 9개 통과 |
+| Prettier 두 파일, npm run lint -- --ignore-pattern '.agents/**' | 통과. 기존 로컬 스킬 폴더 제외 |
+| Playwright Chromium 360/375/390/768/844/1024/1366/1440/1920px | 전체 폭·데스크톱 높이·가로 넘침·동작 줄이기·두 링크 이동·17px 및 mailto 확인 |
+| 전후 정적 HTML 비교 | 헤더, 픽셀 그래픽, AWS·활동·기술 섹션 및 푸터 동일 |
+| npm run test:e2e (기존 3200 서버 재사용용 임시 설정) | 여섯 경로 정적 파일 일치, 기존 6개 통과 |
+
+### 남은 작업 및 주의사항
+
+- 커밋·푸시·배포 미실행. 다른 기존 변경은 보존했다.
+
+---
+
+## CH-20261223-014 — Hero 높이와 사이트 타이포그래피 개선
+
+- 시작: 2026-12-23 17:18 KST
+- 종료: 중단 시각 미확인 (18:48 KST 재개)
+- 상태: 중단
+
+### 사용자 명령
+
+> 개선된 Hero 아 좋긴 한데 너무 커. 가로는 좋은데 세로까지 너무 길다. 높이 20프로만 줄이고 다른 글자 같은거 비율도 거기에 맞춰서 조정해.
+> 현재 웹사이트의 타이포그래피가 획일적인 AI 생성 랜딩 페이지처럼 보이지 않도록 개선한다.
+> 한글 Hero 및 주요 제목은 Wanted Sans, 한글 본문은 Pretendard, 영문 기술 표현·날짜 및 보조 정보는 IBM Plex Mono, 픽셀 및 레트로 브랜드 표현은 Departure Mono를 우선적으로 고려한다. 필요한 경우 SUIT 또는 Space Grotesk를 대안으로 비교한다.
+> 모든 후보 폰트를 동시에 사용하지 말고 실제 렌더링 화면을 비교하여 가장 자연스러운 조합을 선택한다.
+> 모든 제목에 지나치게 굵은 글자체를 사용하지 않는다. 과도한 음수 자간을 지양한다. 폰트 크기뿐 아니라 글자 굵기, 자간, 행간 및 문단 간격으로 시각적 계층을 형성한다. 한글과 영문이 함께 사용되는 경우 시각적으로 자연스럽게 정렬한다. 기술적인 Monospace 및 픽셀 폰트는 필요한 영역에만 제한적으로 사용한다. 기존 ASBG 픽셀 로고의 디자인은 유지한다. 모바일 화면에서 제목의 줄바꿈과 본문 가독성을 확인한다. 폰트 로딩 성능과 웹 사용 라이선스를 확인한다.
+> 기존 디자인 시스템과 조화를 이루면서 실제 디자이너가 설계한 기술 커뮤니티 웹사이트처럼 자연스럽고 일관된 타이포그래피를 구성한다.
+
+### 추가 지시
+
+- 다시 작업 이어서 해 (CH-20261223-015)
+
+### 명세 근거
+
+- docs/Requirements-Specification.md R-10, AT-05·08, docs/Functional-Specification.md 기술 아카이브 디자인, docs/Design-Guide.md §6~7
+
+### 수행 내용
+
+- Pretendard와 Wanted Sans 제목, IBM Plex Mono와 Departure Mono 보조 문구를 실제 브라우저로 비교했다. 웹폰트 권리 및 OFL 1.1을 확인하고 정적 파일과 라이선스를 포함하도록 구성했다.
+
+### 결과물
+
+| 대상 | 변경 내용 |
+| --- | --- |
+| app/globals.css, app/layout.tsx | Hero 크기와 타이포그래피 및 분할 웹폰트 |
+| package.json, package-lock.json, public/fonts/ | 폰트 패키지와 라이선스 |
+
+### 검증
+
+| 확인 방법 | 결과 |
+| --- | --- |
+| npm run build 및 Playwright | 정적 빌드 및 9개 화면 크기 검증 통과. 기존 2,057,688바이트에서 477,196바이트로 홈 폰트 응답 본문 감소 |
+
+### 남은 작업 및 주의사항
+
+- 최종 검증과 명세 반영은 CH-20261223-015로 이어서 진행한다.
+
+---
+
+## CH-20261223-015 — Hero 높이 및 타이포그래피 개선 재개
+
+- 시작: 2026-12-23 18:48 KST
+- 종료: 2026-12-23 18:49 KST
+- 상태: 완료
+
+### 사용자 명령
+
+> 다시 작업 이어서 해
+
+### 추가 지시
+
+- 없음
+
+### 명세 근거
+
+- CH-20261223-014 원 요청, docs/Requirements-Specification.md R-10, AT-05·08, docs/Functional-Specification.md 기술 아카이브 디자인, docs/Design-Guide.md §6~7
+
+### 수행 내용
+
+- CH-20261223-014에서 적용한 서체와 Hero를 이어서 검토했다. 모바일 상단 여백과 버튼 간격을 6px 줄여 375px 화면에서 높이를 기존 551px에서 441px로 맞췄다. 데스크톱은 헤더 아래 가용 높이의 80%를 최소 높이로 설정했다.
+- 폰트 패키지의 OFL 1.1과 공식 FAQ(https://openfontlicense.org/ofl-faq/ §2.1)를 확인하고 배포본에 4개 라이선스를 포함했다. 글꼴은 외부 CDN을 사용하지 않는다.
+
+### 결과물
+
+| 대상 | 변경 내용 |
+| --- | --- |
+| app/globals.css, docs/Functional-Specification.md | 모바일 여백 정돈 및 변경된 높이·서체 명시 |
+| output/playwright/typography*.png, typepages*.png | 최종 렌더링 캡처 |
+
+### 검증
+
+| 확인 방법 | 결과 |
+| --- | --- |
+| npm run build, npm run typecheck, npm test | 통과, 단위 9건 성공 |
+| npm run lint -- --ignore-pattern '.agents/**', Prettier, git diff --check | 통과. 기존 로컬 스킬 스크립트 제외 |
+| Playwright Chromium, CDP | 홈 9개 너비에서 제목 2줄·전체 폭·버튼 이동 확인. 1440×900에서 824→659px. 320·375·768·1440px에서 8개 화면 가로 넘침 없음 |
+| 폰트 및 로고 확인 | 제목 Wanted Sans, 본문 Pretendard, 기술명 IBM Plex Mono, 로고 캡션 Departure Mono 실제 적용 확인. 홈 첫 로드 폰트 응답 본문 20개 합계 477,196바이트(약 77% 감소). 픽셀 SVG 마크업 동일 |
+| npm run test:e2e (기존 3200 서버 재사용 임시 설정) | 6개 경로의 HTML 일치 확인 후 기존 테스트 6개 통과 |
+
+### 남은 작업 및 주의사항
+
+- 폰트 전송량은 현재 홈 콘텐츠 기준으로 문자 구성과 캐시에 따라 달라진다. 커밋·푸시·배포 미실행.
+
+---
+
+## CH-20261223-016 — LevelUp·Mona12·SUIT 및 홈 네트워크 Hero
+
+- 시작: 2026-12-23 19:01 KST
+- 종료: 2026-12-23 19:07 KST
+- 상태: 완료
+
+### 사용자 명령
+
+> 기존 Design-Guide.md와 현재 구현된 웹사이트 디자인을 기반으로 타이포그래피 및 홈 페이지 Hero 영역을 개선한다.
+> LevelUp(https://noonnu.cc/font_page/1994)은 Hero 제목, 페이지 제목, 주요 섹션 제목에, Mona12(https://noonnu.cc/font_page/1792)는 픽셀 스타일의 브랜드 표현, 영문 라벨, 날짜, 기술 키워드 및 그래픽 내부 텍스트에, SUIT(https://noonnu.cc/font_page/845)는 일반 본문, 설명 문구, Navigation, 버튼, 입력 폼 및 기타 UI에 적용한다. 기존 영문 전용 폰트는 특별한 이유 없이 추가하지 않는다. 제목 과도한 굵기와 음수 자간을 피하고 크기, 굵기, 자간, 행간 및 줄바꿈을 재조정한다. 기존 ASBG SOGANG 픽셀 그래픽의 형태는 유지한다. WOFF2 우선, 필요한 굵기와 Fallback Font를 설정한다.
+> 현재 홈 페이지에 구현되어 있는 Hero 영역의 높이를 기존 대비 약 10% 늘린다. 실제 렌더링 높이 기준으로 전체 폭과 2열 비율을 유지하며 제목·설명·버튼·그래픽을 조정한다. 다른 섹션 높이에 영향을 주지 않고 모바일에서는 유연하게 결정한다.
+> Hero에만 Warm Ivory #F6EFE5 또는 Warm Off-White #F8F1EC 중 기존 팔레트와 어울리는 전용 배경 토큰을 사용한다. 얇은 네트워크 연결선, 작은 노드와 이동하는 데이터 신호로 절제된 패턴을 만든다. 텍스트 영역에서는 밀도와 불투명도를 낮춘다. 과도한 파티클·점멸·Glow·빠른 움직임·화려한 색상 변화를 피한다. 클릭을 방해하지 않는 가벼운 CSS 또는 SVG와 모바일 간소화, prefers-reduced-motion을 지원한다.
+> 전체 사이트의 타이포그래피 외에 높이, 배경색 및 배경 애니메이션 변경은 홈 Hero만 적용한다. 콘텐츠, 기능, 데이터 구조, 라우팅 및 비즈니스 로직을 유지한다. 기존 Design-Guide.md의 타이포그래피 및 Hero 관련 항목도 갱신한다. frontend-design, ui-ux-pro-max, web-design-guidelines, playwright 스킬을 활용해 실제 데스크톱, 태블릿 및 모바일 화면을 검토하고 수정한다.
+
+### 추가 지시
+
+- 없음
+
+### 명세 근거
+
+- docs/Requirements-Specification.md R-10, AT-05·08, docs/Functional-Specification.md 기술 아카이브 디자인, docs/Design-Guide.md §4~7·9
+
+### 수행 내용
+
+- 눈누에서 지정한 원본 WOFF2의 내부 저작권과 SIL OFL 1.1 정보를 확인했다. SUIT 저장소에서 별도 라이선스 파일 조회가 404로 실패해 폰트 자체의 저작권 및 라이선스 표기를 확인해 고지에 반영했다.
+- 기본 UI와 입력란은 SUIT Variable, 주요 제목은 LevelUp Regular, 브랜드와 기술 라벨·날짜는 Mona12 Regular로 적용했다. 코드 정렬에는 시스템 고정폭 글꼴을 유지했다.
+- 기존 Hero 실측값에서 데스크톱 높이를 10% 늘리고 두 배경을 비교해 노란 기가 적은 Warm Off-White를 선택했다. 네트워크 신호는 5초간 한 번 이동하고 모바일은 하나만 표시한다. 태블릿에서 버튼 가까이 있는 선을 마스크로 약화했다.
+- 사용자 요청에 따라 가이드와 기능 명세의 이전 글꼴·높이·배경 규칙을 갱신했다. 콘텐츠와 기능, 배포 방식은 유지했다.
+
+### 결과물
+
+| 파일 또는 대상 | 변경 내용 |
+| --- | --- |
+| `app/globals.css`, `app/(public)/page.tsx` | 공통 글꼴과 Hero 레이아웃, 마스크, 신호 SVG |
+| `app/layout.tsx`, `package.json`, `package-lock.json` | 이전 폰트 import 및 의존성 제거 |
+| `app/fonts/`, `public/fonts/` | 로컬 WOFF2 3종과 OFL 고지 |
+| `components/archive-editor.tsx`, `components/cloud-resources.tsx` | 작업본·미리보기 날짜와 그래픽 글꼴 적용 |
+| `docs/Design-Guide.md`, `docs/Functional-Specification.md` | 타이포그래피와 Hero 지침 반영 |
+
+### 검증
+
+| 명령 또는 확인 방법 | 결과 |
+| --- | --- |
+| `npm run build`, `npm run typecheck`, `npm test` | 정적 빌드, 타입 검사, 단위 테스트 9개 통과 |
+| `npm run lint -- --ignore-pattern '.agents/**'`, `git diff --check` | 로컬 스킬 제외 통과, 공백 오류 없음 |
+| `npm run test:e2e -- --config=/tmp/asbg-008-playwright.cjs` | 3200 포트의 기존 서버와 out 6개 경로 일치 확인 후 6개 통과 |
+| Playwright 및 Chromium 실제 글꼴·렌더링 검사 | 320~1920px 10개 크기에서 Hero 두 줄, CTA 경로, 동작 줄이기, 신호 이동 확인. 1440×900에서 659.19→725.11px, 768×1024에서 396.38→431.25px, 375×812에서 440.78→483.34px |
+| 공개·관리·오류 화면 검사 | 320·375·768·1440px 가로 넘침 없음. 홈 WOFF2 요청 3건, 총 2,650,020바이트 |
+
+### 남은 작업 및 주의사항
+
+- 미구현 항목 없음. 커밋·푸시·배포는 실행하지 않았다.
+
+---
+
+## CH-20261223-017 — 학회 소개 페이지 리뉴얼
+
+- 시작: 2026-12-23 19:16 KST
+- 종료: 2026-12-23 19:21 KST
+- 상태: 완료
+
+### 사용자 명령
+
+> 기존 Design-Guide.md와 현재 웹사이트에 적용된 디자인 시스템을 기반으로 학회 소개 페이지(/about)의 콘텐츠 및 레이아웃을 개선한다. 학회 소개, 정규 세션 및 학습 과정, 스터디 및 프로젝트, 주요 학습 분야, 연간 활동 일정, 특별 행사 및 커뮤니티 활동, 학습 지원 및 성장 기회, Contact 순서로 구성한다.
+> 공식 명칭과 소개 문구, Tech Talk → Hands-on Workshop → Knowledge Sharing 연결형 과정, 자율 활동 목록, 여섯 기술 분야, 2027년 1기 봄학기 일정(격주 대면, 약 6회, 회당 2시간 이내), 특별 행사 네 가지와 승인 조건, AWS 학습 리소스·정책 조건, mailto 문의를 제공한다. 제공된 콘텐츠의 의미, 활동 계획 및 운영 조건을 유지한다.
+> 기존 Minimal Editorial + Retro Technical, 팔레트와 LevelUp·Mona12·SUIT를 유지한다. 구분선, 타임라인과 다이어그램을 활용하고 과도한 장식과 반복 카드를 피한다. 공통 영역·다른 페이지·데이터·비즈니스 로직·API·라우팅·배포 방식은 변경하지 않는다. frontend-design, ui-ux-pro-max, web-design-guidelines, playwright 스킬로 실제 데스크톱·태블릿·모바일 렌더링과 기능·링크·빌드를 검증하고 이력을 기록한다.
+
+### 추가 지시
+
+- 없음
+
+### 명세 근거
+
+- docs/Requirements-Specification.md R-01·03·10, AT-01·05·08, docs/Functional-Specification.md 화면·기술 아카이브 디자인, docs/Design-Guide.md §6·7.4·9
+
+### 수행 내용
+
+- 학회 공식 명칭과 소개 문단을 배치하고 발표·실습·기록을 직접 그린 픽셀 SVG와 연결선으로 표현했다. 901px 이상에서 신호가 한 번 이동하며 동작 줄이기 설정에서는 정지한다.
+- 자율 스터디와 프로젝트, 6개 학습 분야, 2027년 1기 봄학기 계획, 특별 행사와 지원 조건, AWS 공식 링크 및 문의 안내를 구성했다. 900px 이하에서 과정과 타임라인이 세로로 전환된다.
+- 첫 렌더링 검토 후 태블릿 제목 크기와 좁은 화면의 항목 줄바꿈을 조정했다. 기존 site.socialLinks 조건부 표시와 공통 디자인 시스템을 유지했다. 기존 명세 범위 내 소개 콘텐츠 변경으로 기능 명세 변경 없음.
+
+### 결과물
+
+| 파일 또는 대상 | 변경 내용 |
+| --- | --- |
+| `app/(public)/about/page.tsx` | 소개 8개 영역, 학습 과정 SVG, 일정 및 공식 리소스·메일 링크 |
+| `app/(public)/about/about.module.css` | 소개 전용 레이아웃, 타임라인, 반응형 및 동작 줄이기 |
+
+### 검증
+
+| 명령 또는 확인 방법 | 결과 |
+| --- | --- |
+| `npm run build`, `npm run typecheck`, `npm test` | 정적 빌드, 타입 검사 및 단위 테스트 9개 통과 |
+| `npm run lint -- --ignore-pattern '.agents/**'`, `git diff --check` | 로컬 스킬 제외 통과, 공백 오류 없음 |
+| `npm run test:e2e -- --config=/tmp/asbg-008-playwright.cjs` | 기존 정적 서버와 out의 6개 경로 일치 확인, 6개 테스트 통과 |
+| Playwright 렌더링 및 접근성 확인 | 320·360·375·390·768·901·1024·1440·1920px 가로 넘침 없음. 제목, 내비게이션, 신호 이동과 종료, 동작 줄이기, 링크 4개 키보드 순서, 17px mailto 확인 |
+| curl과 DOM 링크 검사 | AWS Skill Builder, Builder Center, Student Rewards 모두 HTTP 200, 요청 URL과 일치 |
+
+### 남은 작업 및 주의사항
+
+- 없음. 실제 메일 발송이나 커밋·푸시·배포는 하지 않았다.

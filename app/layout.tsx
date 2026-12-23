@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import "pretendard/dist/web/variable/pretendardvariable.css";
 import "./globals.css";
 import { BackButton } from "@/components/back-button";
 import { Navigation } from "@/components/navigation";
@@ -24,6 +23,7 @@ export default function RootLayout({
         </a>
         <header className="site-header page-shell">
           <Link href="/" className="brand" aria-label="ASBG Sogang 홈">
+            <span className="brand-icon" aria-hidden="true" />
             <strong>
               ASBG <span>Sogang</span>
             </strong>
