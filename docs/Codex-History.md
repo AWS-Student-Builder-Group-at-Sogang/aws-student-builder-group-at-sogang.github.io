@@ -1690,3 +1690,49 @@ PGlite에서는 두 실제 마이그레이션과 RLS를 실행했다. 서버 액
 ### 남은 작업 및 주의사항
 
 - 변경된 content/archive.json을 커밋·push한 뒤 Pages 배포 완료가 필요하다. 직접 커밋·push·배포하지 않았으며 운영 배포 상태는 미확인. 브라우저에 남은 이전 작업본으로 덮어쓰지 않도록 최신 JSON을 불러와야 한다.
+
+---
+
+## CH-20261223-005 — Next.js 보안 업데이트
+
+- 시작: 2026-12-23 16:22 KST
+- 종료: 2026-12-23 16:25 KST
+- 상태: 완료
+
+### 사용자 명령
+
+> Check for duplicate work, follow shared.md and same-major.md, upgrade Next.js from 16.4.4 to 16.5.3 in a separate Git worktree, set experimental.agentUpgrade to "security" if supported, verify and report the result once.
+
+### 추가 지시
+
+- 없음
+
+### 명세 근거
+
+- docs/Requirements-Specification.md 기술 및 운영, docs/Functional-Specification.md 정적 운영
+
+### 수행 내용
+
+- 로컬 및 원격 브랜치·커밋과 GitHub API의 열린 PR 확인. 중복 없음. 원본 작업본의 미커밋 기록 번호를 고려해 005 사용.
+- 별도 워크트리에서 동일 메이저 업데이트. 대상 버전의 타입과 문서에서 security 지원 확인. 명세 변경 없음.
+
+### 결과물
+
+| 파일 또는 대상 | 변경 내용 |
+| --- | --- |
+| package.json, package-lock.json | next 및 eslint-config-next 16.5.3 고정 |
+| next.config.ts | 기존 설정 유지, experimental.agentUpgrade 추가 |
+
+### 검증
+
+| 명령 또는 확인 방법 | 결과 |
+| --- | --- |
+| npm ci --include=dev, npm exec -- next --version | 설치 성공, 16.5.3 |
+| npm run lint, npm run typecheck, npm test | 통과, 단위 테스트 9건 |
+| npm run build, npm run test:e2e | 정적 빌드 성공, 브라우저 테스트 6건 통과 |
+| npm audit --omit=dev | 0건 |
+| npm audit --include=dev | 20건(심각 18, 보통 2). 설치 시 집계는 9건 |
+
+### 남은 작업 및 주의사항
+
+- 기존 개발 의존성 cross-spawn, minimatch, vite 관련 경고는 별도 검토 필요. 원본 병합 시 양쪽 작업 이력 보존. 푸시·배포 없음.

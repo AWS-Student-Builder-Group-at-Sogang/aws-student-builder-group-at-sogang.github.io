@@ -6,6 +6,6 @@ const nextConfig: NextConfig = {
   basePath: process.env.NEXT_PUBLIC_BASE_PATH || "",
   poweredByHeader: false,
   images: { unoptimized: true },
-  experimental: { useTypeScriptCli: false },
+  experimental: { useTypeScriptCli: false, agentUpgrade: "security" },
 };
 export default nextConfig;
